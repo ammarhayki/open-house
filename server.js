@@ -13,6 +13,8 @@ const { MongoStore } = require('connect-mongo')
 const isSignedIn = require('./middleware/is-signed-in')
 const passUserToView = require('./middleware/pass-user-to-view')
 const authCtrl = require('./controllers/auth')
+const listingsCtrl = require('./controllers/listings')
+const questionsCtrl = require('./controllers/questions')
 
 
 // ---------- MONGODB CONNECTION ------------- //
@@ -47,7 +49,24 @@ app.post('/auth/signup', authCtrl.signUp)
 app.get('/auth/signin', authCtrl.showSignInForm)
 app.post('/auth/signin', authCtrl.signIn)
 app.delete('/auth/signout', authCtrl.signOut)
-app.get('/dashboard', isSignedIn, authCtrl.showDashboard)
+app.get('/dashboard', isSignedIn, listingsCtrl.showDashboard)
+
+
+//LISTINGS ROUTES
+app.get('/listings', listingsCtrl.index)
+app.get('/listings/new', isSignedIn, listingsCtrl.showNewForm)
+app.post('/listings', isSignedIn, listingsCtrl.create)
+app.get('/listings/:listingId', listingsCtrl.show)
+app.get('/listings/:listingId/edit', isSignedIn, listingsCtrl.edit)
+app.put('/listings/:listingId', isSignedIn, listingsCtrl.update)
+app.delete('/listings/:listingId', isSignedIn, listingsCtrl.deleteListing)
+
+
+app.post('/listings/:listingId/favorites', isSignedIn, listingsCtrl.favorite)
+app.delete('/listings/:listingId/favorites', isSignedIn, listingsCtrl.unfavorite)
+
+//QUESTIONS ROUTES
+app.post('/listings/:listingId/questions', isSignedIn, questionsCtrl.create)
 
 
 
